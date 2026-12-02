@@ -74,12 +74,7 @@ mirror_theme <- function(
 ) {
   colors <- shambhala_palette_function()
 
-  # Figure width less plot.margin (2 x 10pt) and the title's left margin (10pt)
-  box_width <- if (is.null(plot_width)) {
-    grid::unit(1, "npc")
-  } else {
-    grid::unit(plot_width, "in") - grid::unit(30, "pt")
-  }
+  box_width <- mirror_box_width(plot_width)
 
   base_text <- ggplot2::element_text(
     family = font,
@@ -223,6 +218,47 @@ mirror_theme_set <- function(...) {
     })
   }
   invisible(ggplot2::theme_set(do.call(mirror_theme, args)))
+}
+
+#' Size a plot's title, subtitle and caption textboxes to a given figure width
+#'
+#' For plots rendered at a width other than the knitr chunk's `fig.width`,
+#' such as `ggiraph::girafe(width_svg = 10)`. Takes the textbox elements from
+#' the current theme plus the plot's own theme and sets their width to match
+#' `plot_width`; everything else about them is unchanged.
+#'
+#' @param p A ggplot object.
+#' @param plot_width Width the plot will be drawn at, in inches.
+#' @return `p` with updated title, subtitle and caption elements.
+#' @examples
+#' \dontrun{
+#' p <- mirror_set_plot_width(p, 10)
+#' ggiraph::girafe(ggobj = p, width_svg = 10)
+#' }
+#' @export
+mirror_set_plot_width <- function(p, plot_width) {
+  full <- ggplot2::theme_get() + p$theme
+  width <- mirror_box_width(plot_width)
+  els <- list()
+  for (nm in c("plot.title", "plot.subtitle", "plot.caption")) {
+    el <- full[[nm]]
+    if (inherits(el, "element_textbox")) {
+      el$width <- width
+      els[[nm]] <- el
+    }
+  }
+  if (length(els) == 0) {
+    return(p)
+  }
+  p + do.call(ggplot2::theme, els)
+}
+
+# Figure width less plot.margin (2 x 10pt) and the title's left margin (10pt)
+mirror_box_width <- function(plot_width) {
+  if (is.null(plot_width)) {
+    return(grid::unit(1, "npc"))
+  }
+  grid::unit(plot_width, "in") - grid::unit(30, "pt")
 }
 
 # Current chunk's fig.width while knitting, otherwise NULL

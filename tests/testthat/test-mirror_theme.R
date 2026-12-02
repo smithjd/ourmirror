@@ -145,6 +145,28 @@ test_that("mirror_theme_set: sets the theme and registers a knitr hook", {
   expect_equal(ggplot2::theme_get()$panel.background$fill, "#F4F4F4")
 })
 
+test_that("mirror_set_plot_width: resizes textboxes, keeps the rest", {
+  old <- ggplot2::theme_set(mirror_theme(
+    background = "#F4F4F4",
+    plot_width = 7
+  ))
+  withr::defer(ggplot2::theme_set(old))
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+    ggplot2::geom_point() +
+    ggplot2::theme(panel.grid.major.x = ggplot2::element_blank())
+  p2 <- mirror_set_plot_width(p, 10)
+  th <- ggplot2::theme_get() + p2$theme
+  for (nm in c("plot.title", "plot.subtitle", "plot.caption")) {
+    expect_equal(
+      grid::convertWidth(th[[nm]]$width, "pt", TRUE),
+      10 * 72.27 - 30
+    )
+  }
+  expect_equal(th$plot.caption$halign, 1)
+  expect_s3_class(th$panel.grid.major.x, "element_blank")
+  expect_equal(th$plot.background$fill, "#F4F4F4")
+})
+
 test_that("mirror_theme: title, subtitle and caption are textboxes", {
   theme <- mirror_theme()
   expect_s3_class(theme$plot.title, "element_textbox")
