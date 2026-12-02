@@ -9,7 +9,10 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Imports:
     base,
-    ggplot2,
+    ggplot2 (>= 4.0.0),
+    ggtext,
+    grid,
+    knitr,
     gmailr,
     DBI,
     devtools,
@@ -40,4 +43,4 @@ Suggests:
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

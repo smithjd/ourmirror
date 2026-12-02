@@ -10,7 +10,11 @@ mirror_theme(
   grid_color = "grey90",
   grid_size = 0.5,
   title_size = 1.6,
-  subtitle_size = 1.1
+  subtitle_size = 1.1,
+  background = "white",
+  legend_position = "top",
+  geom_text_size = base_size * 0.55,
+  plot_width = mirror_knitr_fig_width()
 )
 }
 \arguments{
@@ -27,6 +31,19 @@ Default: 16}
 \item{title_size}{Relative size of the plot title. Default: 1.6}
 
 \item{subtitle_size}{Relative size of the plot subtitle. Default: 1.1}
+
+\item{background}{Fill for the plot, panel and facet strip backgrounds, also
+used as the geom "paper" colour. Pass a page tint such as
+\code{sdb_background_tint}. Default: 'white'}
+
+\item{legend_position}{Legend position. Default: 'top'}
+
+\item{geom_text_size}{Size in points of text drawn by geoms
+(\code{geom_text()}, \code{annotate("text")}). Default: \code{base_size * 0.55}}
+
+\item{plot_width}{Width of the whole figure in inches, used to size the
+title, subtitle and caption textboxes. Default: the current knitr chunk's
+\code{fig.width} while knitting, otherwise \code{NULL} (relative width).}
 }
 \value{
 A ggplot2 theme object that can be added to plots using the \code{+} operator
@@ -36,10 +53,26 @@ Creates a custom theme for ggplot2 based on a minimalist design with carefully
 styled typography and spacing. The theme features customized text elements,
 gridlines, and legend formatting optimized for readability.
 }
+\details{
+Geom defaults (ggplot2 >= 4.0) are set through \code{element_geom()}, so layers
+pick up the brand ink colour, font and text size without per-layer
+arguments. \code{geom_text()} and \code{annotate("text")} use Gandhi Sans at
+\code{geom_text_size} points; lines, points and reference lines default to
+"Dark Text".
+
+Title, subtitle and caption are \code{ggtext::element_textbox_simple()} elements:
+they wrap automatically to the plot width (no need for \code{str_wrap()}) and
+accept Markdown / HTML. Use \verb{<br>} rather than \verb{\\n} to force a line break.
+
+Textboxes need an absolute width: grid computes a grob's height before a
+relative (\code{npc}) width is known, so wrapped text would overlap the next
+element. While knitting, \code{plot_width} defaults to the current chunk's
+\code{fig.width}. For a theme set once with \code{\link[ggplot2:theme_set]{ggplot2::theme_set()}}, use
+\code{\link[=mirror_theme_set]{mirror_theme_set()}} so the width follows each chunk. Interactively the
+width falls back to \verb{1npc}, which is fine for text on a single line.
+}
 \examples{
 \dontrun{
-# Load required libraries
-
 library(ggplot2)
 
 # Basic usage
@@ -51,18 +84,8 @@ ggplot(mtcars, aes(x = wt, y = mpg)) +
   ) +
   mirror_theme()
 
-# Custom styling
-ggplot(mtcars, aes(x = wt, y = mpg)) +
-  geom_point() +
-  labs(
-    title = "Car Weight vs Fuel Efficiency",
-    subtitle = "Data from the mtcars dataset"
-  ) +
-  mirror_theme(
-    grid_color = "grey80",
-    grid_size = 0.3,
-    title_size = 2
-  )
+# Set once per page, with the page's background tint
+theme_set(mirror_theme(background = "#F4F4F4"))
 }
 
 }

@@ -2,6 +2,7 @@
 
 export(db_init)
 export(mirror_theme)
+export(mirror_theme_set)
 export(mrr_append_factor_pct)
 export(mrr_cat_center_size_count)
 export(mrr_cat_center_size_members)

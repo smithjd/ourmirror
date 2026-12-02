@@ -74,9 +74,81 @@ test_that("mirror_theme: has legend formatting", {
   expect_true(!is.null(theme$legend.position))
 })
 
-test_that("mirror_theme: legend position is bottom", {
+test_that("mirror_theme: legend position defaults to top", {
   theme <- mirror_theme()
-  expect_equal(theme$legend.position, "bottom")
+  expect_equal(theme$legend.position, "top")
+  expect_equal(
+    mirror_theme(legend_position = "bottom")$legend.position,
+    "bottom"
+  )
+})
+
+test_that("mirror_theme: background applies to plot, panel, strip and paper", {
+  theme <- mirror_theme(background = "#F4F4F4")
+  expect_equal(theme$plot.background$fill, "#F4F4F4")
+  expect_equal(theme$panel.background$fill, "#F4F4F4")
+  expect_equal(theme$strip.background$fill, "#F4F4F4")
+  expect_equal(theme$geom$paper, "#F4F4F4")
+})
+
+test_that("mirror_theme: geom defaults come from the brand palette", {
+  colors <- shambhala_palette_function()
+  geom <- mirror_theme()$geom
+  expect_equal(geom$ink, colors[["Dark Text"]], ignore_attr = TRUE)
+  expect_equal(geom$accent, colors[["Green"]], ignore_attr = TRUE)
+  expect_equal(geom$family, "Gandhi Sans")
+  # Unset fields are inherited from theme_minimal
+  expect_false(is.null(geom$linewidth))
+})
+
+test_that("mirror_theme: layers pick up geom defaults", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+    ggplot2::geom_point() +
+    ggplot2::annotate("text", x = 3, y = 20, label = "a") +
+    mirror_theme(font = "sans", geom_text_size = 8.5)
+  b <- ggplot2::ggplot_build(p)
+  colors <- shambhala_palette_function()
+  expect_equal(b$data[[1]]$colour[1], colors[["Dark Text"]], ignore_attr = TRUE)
+  expect_equal(b$data[[2]]$size, 8.5 / ggplot2::.pt)
+  expect_equal(b$data[[2]]$family, "sans")
+})
+
+test_that("mirror_theme: plot_width sets an absolute textbox width", {
+  expect_equal(
+    grid::convertWidth(
+      mirror_theme(plot_width = 9)$plot.title$width,
+      "pt",
+      TRUE
+    ),
+    9 * 72.27 - 30
+  )
+  expect_equal(
+    as.character(mirror_theme(plot_width = NULL)$plot.title$width),
+    "1npc"
+  )
+})
+
+test_that("mirror_theme_set: sets the theme and registers a knitr hook", {
+  old <- ggplot2::theme_get()
+  withr::defer({
+    ggplot2::theme_set(old)
+    knitr::opts_hooks$delete("fig.width")
+  })
+  mirror_theme_set(background = "#F4F4F4")
+  expect_equal(ggplot2::theme_get()$panel.background$fill, "#F4F4F4")
+  knitr::opts_hooks$get("fig.width")(list(fig.width = 8))
+  expect_equal(
+    grid::convertWidth(ggplot2::theme_get()$plot.caption$width, "pt", TRUE),
+    8 * 72.27 - 30
+  )
+  expect_equal(ggplot2::theme_get()$panel.background$fill, "#F4F4F4")
+})
+
+test_that("mirror_theme: title, subtitle and caption are textboxes", {
+  theme <- mirror_theme()
+  expect_s3_class(theme$plot.title, "element_textbox")
+  expect_s3_class(theme$plot.subtitle, "element_textbox")
+  expect_s3_class(theme$plot.caption, "element_textbox")
 })
 
 test_that("mirror_theme: has axis formatting", {
@@ -121,7 +193,10 @@ test_that("mirror_theme: works with faceted plots", {
 
 test_that("mirror_theme: works with colored geoms", {
   skip_if_not_installed("ggplot2")
-  p <- ggplot2::ggplot(mtcars, ggplot2::aes(x = wt, y = mpg, color = factor(cyl))) +
+  p <- ggplot2::ggplot(
+    mtcars,
+    ggplot2::aes(x = wt, y = mpg, color = factor(cyl))
+  ) +
     ggplot2::geom_point() +
     mirror_theme()
   expect_s3_class(p, "ggplot")
@@ -154,7 +229,10 @@ test_that("mirror_theme: subtitle_size can be large", {
 
 test_that("mirror_theme: stacks multiple color scales", {
   skip_if_not_installed("ggplot2")
-  p <- ggplot2::ggplot(mtcars, ggplot2::aes(x = wt, y = mpg, color = factor(cyl))) +
+  p <- ggplot2::ggplot(
+    mtcars,
+    ggplot2::aes(x = wt, y = mpg, color = factor(cyl))
+  ) +
     ggplot2::geom_point() +
     scale_colour_mirror_d() +
     mirror_theme()
