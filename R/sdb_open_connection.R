@@ -25,7 +25,7 @@
 #'
 #' This function is designed for interactive exploration of the database
 #' through Positron's Connections pane. For programmatic access, use
-#' \code{\link{sdb_connect}} instead.
+#' \code{\link{db_init}} instead.
 #'
 #' @examples
 #' \dontrun{
@@ -39,14 +39,14 @@
 #' sdb_open_connection(name = "My SDB Connection")
 #' }
 #'
-#' @seealso \code{\link{sdb_connect}} for programmatic database connections
+#' @seealso \code{\link{db_init}} for programmatic database connections
 #' @export
 sdb_open_connection <- function(db = "sdb", name = NULL) {
   # Validate db parameter
   if (!db %in% c("sdb", "network")) {
     stop('db must be either "sdb" or "network"')
   }
-  
+
   # Set default connection name if not provided
   if (is.null(name)) {
     name <- if (db == "sdb") {
@@ -55,24 +55,28 @@ sdb_open_connection <- function(db = "sdb", name = NULL) {
       "Network Database"
     }
   }
-  
+
   # Determine server IP based on database selection
   server_ip <- if (db == "sdb") {
     Sys.getenv("SDB_SERVER_IP")
   } else {
     Sys.getenv("SN_SERVER_IP")
   }
-  
+
   # Check for required environment variables
   user <- Sys.getenv("SDB_USER")
   password <- Sys.getenv("SDB_PASSWORD")
-  
+
   if (server_ip == "" || user == "" || password == "") {
-    stop("Required environment variables not set. Please ensure SDB_USER, SDB_PASSWORD, and ",
-         if (db == "sdb") "SDB_SERVER_IP" else "SN_SERVER_IP", " are configured.")
+    stop(
+      "Required environment variables not set. Please ensure SDB_USER, SDB_PASSWORD, and ",
+      if (db == "sdb") "SDB_SERVER_IP" else "SN_SERVER_IP",
+      " are configured."
+    )
   }
-  
-  # Create the connection using the connections package
+
+  rlang::check_installed("connections", reason = "to open a Connections pane.")
+
   con <- connections::connection_open(
     RMariaDB::MariaDB(),
     host = server_ip,
@@ -82,9 +86,11 @@ sdb_open_connection <- function(db = "sdb", name = NULL) {
     port = 3306,
     name = name
   )
-  
+
   message("\u2713 ", name, " connection opened in Positron's Connections pane!")
-  message("You can now explore the database tables via the Connections interface.")
-  
+  message(
+    "You can now explore the database tables via the Connections interface."
+  )
+
   invisible(con)
 }

@@ -4,3 +4,10 @@
 ^docs$
 ^pkgdown$
 ^LICENSE\.md$
+^\.claude$
+^CLAUDE\.md$
+^tasks$
+^function_changes\.md$
+^\.DS_Store$
+^\.RData$
+^\.Rhistory$

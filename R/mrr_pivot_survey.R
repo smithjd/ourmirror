@@ -41,17 +41,18 @@
 #' @importFrom tidyr pivot_longer
 #' @importFrom dplyr count filter mutate group_by ungroup
 #' @importFrom labelled to_character
+#' @importFrom rlang .data
 #' @export
 mrr_pivot_survey <- function(df) {
   df |>
-    pivot_longer(!RespondentID, names_to = "var_name", values_to = "value") |>
-    filter(!is.na(value)) |>
-    count(var_name, value) |>
-    group_by(var_name) |>
+    pivot_longer(!"RespondentID", names_to = "var_name", values_to = "value") |>
+    filter(!is.na(.data$value)) |>
+    count(.data$var_name, .data$value) |>
+    group_by(.data$var_name) |>
     mutate(
-      pct = n / sum(n),
-      value = to_character(value),
-      var_name = to_character(var_name)
+      pct = .data$n / sum(.data$n),
+      value = to_character(.data$value),
+      var_name = to_character(.data$var_name)
     ) |>
     ungroup()
 }

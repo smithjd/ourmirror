@@ -8,14 +8,11 @@ Description: Sets standards for ggplot, accesses the SDB, and provides other nec
 License: MIT + file LICENSE
 Encoding: UTF-8
 Imports:
-    base,
     ggplot2 (>= 4.0.0),
     ggtext,
     grid,
-    knitr,
     gmailr,
     DBI,
-    devtools,
     fs,
     here,
     RMariaDB,
@@ -28,7 +25,6 @@ Imports:
     monochromeR,
     waffle,
     rlang,
-    connections,
     forcats,
     labelled,
     purrr
@@ -40,6 +36,8 @@ Roxygen: list(markdown = TRUE)
 Depends: 
     R (>= 4.1.0)
 Suggests:
+    connections,
+    knitr,
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3

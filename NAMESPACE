@@ -50,7 +50,6 @@ importFrom(RMariaDB,
   MariaDB,
   dbConnect
 )
-importFrom(devtools,session_info)
 importFrom(dplyr,
   across,
   all_of,

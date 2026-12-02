@@ -7,19 +7,17 @@
 #'   file_doc, run_date, and r_version.
 #'
 #' @importFrom tibble tibble
-#' @importFrom devtools session_info
 #' @importFrom here here
 #'
 #' @export mrr_job_doc
 #'
 mrr_job_doc <- function() {
   file_name <- paste0(here::here(), "/", mrr_get_last_updated_source())
-  run_date <- format(Sys.Date(),"%Y-%m-%d")
-  r_version <- devtools::session_info()$platform$version
+  run_date <- format(Sys.Date(), "%Y-%m-%d")
+  r_version <- R.version.string
   documentation_tibble <- tibble::tibble(
-    file_doc = c(file_name,
-                 run_date,
-                 r_version) )
+    file_doc = c(file_name, run_date, r_version)
+  )
 }
 
 #' Get the most recently modified file with specified extensions

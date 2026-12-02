@@ -26,7 +26,7 @@
 #' @export
 mrr_prep_survey_vars <- function(df, var_tag, relabel = TRUE) {
   labeled_df <- df |>
-    select(RespondentID, starts_with(var_tag), -where(is.character))
+    select("RespondentID", starts_with(var_tag), -where(is.character))
 
   if (relabel) {
     var_vector <- labeled_df |>

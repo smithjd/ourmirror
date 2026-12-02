@@ -35,7 +35,7 @@ The function requires the following environment variables to be set:
 
 This function is designed for interactive exploration of the database
 through Positron's Connections pane. For programmatic access, use
-\code{\link{sdb_connect}} instead.
+\code{\link{db_init}} instead.
 }
 \examples{
 \dontrun{
@@ -51,5 +51,5 @@ sdb_open_connection(name = "My SDB Connection")
 
 }
 \seealso{
-\code{\link{sdb_connect}} for programmatic database connections
+\code{\link{db_init}} for programmatic database connections
 }

@@ -129,6 +129,7 @@ test_that("mirror_theme: plot_width sets an absolute textbox width", {
 })
 
 test_that("mirror_theme_set: sets the theme and registers a knitr hook", {
+  skip_if_not_installed("knitr")
   old <- ggplot2::theme_get()
   withr::defer({
     ggplot2::theme_set(old)
